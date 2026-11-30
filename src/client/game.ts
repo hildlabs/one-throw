@@ -619,7 +619,7 @@ let joinByHand = false; // Reddit would not let the app join for the player
 const refreshJoin = (): void => {
   joinBtn.hidden = !init?.subreddit || !init.username || (init.joined && !joined);
   if (joined) joinBtn.textContent = 'Joined';
-  else if (joinByHand && init?.subreddit) joinBtn.textContent = `Open r/${init.subreddit} to join`;
+  else if (joinByHand && init?.subreddit) joinBtn.textContent = `Go to r/${init.subreddit}`;
   else if (init?.subreddit) joinBtn.textContent = `Join r/${init.subreddit}`;
 };
 // Joining happens in the player's name, so Reddit asks them for consent first.

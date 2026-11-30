@@ -280,26 +280,6 @@ export const buildSheet = (pond: Pond, v: View, poster = false): HTMLCanvasEleme
   g.strokeStyle = INK;
   g.lineJoin = 'miter';
 
-  // Reeds: tufts of cut blades on both banks.
-  const reeds = makeRng(`reeds:${pond.day}`);
-  for (let i = 0; i < 30; i++) {
-    const side = i % 2 === 0 ? -1 : 1;
-    const baseY = 5 + reeds() * (LENGTH - 13);
-    const baseX = side * (HALF_WIDTH + 0.8 + reeds() * 1.5);
-    const blades = 2 + Math.floor(reeds() * 3);
-    for (let b = 0; b < blades; b++) {
-      const bx = baseX + (b - blades / 2) * 0.55;
-      const len = 1.8 + reeds() * 2.6;
-      const lean = (reeds() - 0.5) * 1.3 + side * 0.2;
-      g.beginPath();
-      g.moveTo(X(bx - 0.26), Y(baseY));
-      g.lineTo(X(bx + lean), Y(baseY + len));
-      g.lineTo(X(bx + 0.26), Y(baseY));
-      g.closePath();
-      g.fill();
-    }
-  }
-
   // The bank: a line that swells and thins as the knife wandered.
   const bankRng = makeRng(`bankline:${pond.day}`);
   g.beginPath();

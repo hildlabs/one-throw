@@ -662,7 +662,8 @@ export const createRenderer = (canvas: HTMLCanvasElement, options: Options = {})
           const wx = b.x + Math.cos(a) * radius;
           const wy = b.y - Math.sin(a) * radius;
           let score = Math.cos(a - Math.PI / 2) * 3 - Math.abs(Math.cos(a - home)) * 2;
-          if (Math.abs(wx) > HALF_WIDTH - 3.5 || wy > LENGTH - 2.5 || wy < 6) score -= 1000;
+          // The whole chip stays on the water, clear of the bank line.
+          if (Math.abs(wx) + hw / t.s > HALF_WIDTH - 3.4 || Math.abs(wx) > HALF_WIDTH - 3.5 || wy > LENGTH - 2.5 || wy < 6) score -= 1000;
           const top = scene.focus && targetKey !== 'base' ? scene.focus.top : 0;
           const bottom = scene.focus && targetKey !== 'base' ? scene.focus.bottom : h;
           const sy = t.oy - wy * t.s;
