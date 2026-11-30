@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>One Throw</title>
+  </head>
+  <body data-phase="loading" data-mode="real">
+    <canvas id="pond" aria-label="The pond. Drag back to aim, release to throw."></canvas>
+
+    <header class="hud">
+      <div class="masthead">
+        <h1 class="wordmark">One Throw</h1>
+        <p class="hud-sub" id="pond-label"></p>
+      </div>
+      <button class="sound-btn" id="sound-btn" type="button" aria-pressed="true" aria-label="Turn sound off">
+        <svg viewBox="0 0 36 36" width="30" height="30" aria-hidden="true">
+          <path d="M6 14h6l8-6.5v21L12 22H6z" fill="currentColor" />
+          <path class="waves" d="M24.5 13.2a7 7 0 0 1 0 9.6M28 9.6a12 12 0 0 1 0 16.8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" />
+          <path class="slash" d="M23.5 13.5l8 9M31.5 13.5l-8 9" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square" />
+        </svg>
+      </button>
+      <div class="wind" id="wind" aria-live="polite">
+        <svg id="wind-arrow" viewBox="0 0 36 36" width="34" height="34" aria-hidden="true">
+          <circle cx="18" cy="18" r="16" fill="none" stroke="currentColor" stroke-width="2.4" />
+          <path d="M18 5.5 26.5 17.6h-5.3v12.6h-6.4V17.6H9.5z" fill="currentColor" />
+        </svg>
+        <span class="wind-read"><span class="wind-label">Wind force</span><b id="wind-speed"></b></span>
+      </div>
+    </header>
+
+    <div class="mode-tag" id="mode-tag" hidden>Practice · yesterday's pond</div>
+
+    <div class="foot">
+      <div class="hint-box">
+        <p class="hint" id="hint" aria-live="polite"></p>
+        <p class="hint-sub" id="hint-sub"></p>
+      </div>
+      <div class="bar" id="bar">
+        <button class="btn ghost" id="practice-btn" type="button"></button>
+      </div>
+    </div>
+
+    <div class="readout" id="readout" hidden aria-hidden="true">
+      <div class="readout-main">
+        <span class="readout-label" id="readout-label"></span>
+        <span class="readout-value"><b id="readout-value"></b><i id="readout-unit"></i></span>
+      </div>
+      <div class="readout-side">
+        <span class="readout-note" id="readout-note"></span>
+        <span class="gauge" id="gauge"><i id="gauge-fill"></i></span>
+      </div>
+    </div>
+
+    <section class="card slip" id="card" hidden aria-live="polite">
+      <p class="stamp" id="stamp" aria-label="Rank"><b id="stat-rank"></b><span id="stat-of"></span></p>
+      <p class="card-kicker" id="card-kicker"></p>
+      <p class="card-label">Distance from the buoy</p>
+      <p class="card-dist"><span id="card-dist"></span><b>m</b></p>
+      <dl class="stats">
+        <div><dt>Skips</dt><dd id="stat-skips"></dd></div>
+        <div><dt>Streak</dt><dd id="stat-streak"></dd></div>
+        <div><dt>Your best</dt><dd id="stat-best"></dd></div>
+      </dl>
+      <div class="card-actions">
+        <button class="btn primary" id="see-btn" type="button">See everyone's stones</button>
+        <button class="btn" id="share-btn" type="button">Post my result</button>
+      </div>
+      <div class="card-foot">
+        <button class="link-btn" id="again-btn" type="button">Practice pond</button>
+        <p class="card-next" id="card-next"></p>
+      </div>
+    </section>
+
+    <section class="ledger slip" id="ledger" hidden aria-live="polite">
+      <p class="ledger-head" id="ledger-head"></p>
+      <p class="ledger-key" aria-hidden="true">
+        <span><i class="dot solid"></i>closer than you</span><span><i class="dot hollow"></i>further out</span>
+      </p>
+      <ol class="ledger-list" id="ledger-list"></ol>
+      <button class="btn primary" id="back-btn" type="button" hidden>Back to my result</button>
+    </section>
+
+    <script type="module" src="game.ts"></script>
+  </body>
+</html>
