@@ -2,10 +2,11 @@ import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
 import './index.css';
 
+import { canRunAsUser, navigateTo } from '@devvit/web/client';
 import type { InitResponse, MyThrow, Standing } from '../shared/api';
 import { makePond, msUntilNextPond, shiftDay, type Pond, type Vec } from '../shared/pond';
 import { MAX_ANGLE, MIN_POWER, pointAt, simulate, type ThrowResult } from '../shared/sim';
-import { fetchInit, sendComment, sendThrow } from './api';
+import { fetchInit, sendComment, sendJoin, sendThrow } from './api';
 import { isMuted, playPad, playReeds, playRelease, playRock, playSink, playSkip, playStamp, setMuted, wake } from './sound';
 import { createRenderer, WIDE_QUERY, type Ripple, type Scene } from './render';
 
@@ -177,6 +178,7 @@ const refreshCard = (): void => {
   } else {
     next.textContent = "An older pond. Today's is in the newest post";
   }
+  refreshJoin();
 };
 
 // A tap in the hand on each contact, where the device has one to give.
@@ -214,8 +216,8 @@ const refreshLedger = (): void => {
   const list = el('ledger-list');
   list.textContent = '';
   const mineInTop = standing.rank <= 7;
-  const rows = standing.marks.slice(0, mineInTop ? 8 : 7).map((mark, i) => ({ rank: i + 1, name: mark.name, dist: mark.dist }));
-  if (!mineInTop && mine && me) rows.push({ rank: standing.rank, name: me, dist: mine.dist });
+  const rows = standing.marks.slice(0, mineInTop ? 8 : 7).map((mark, i) => ({ rank: i + 1, name: mark.name, dist: mark.dist, avatar: mark.avatar }));
+  if (!mineInTop && mine && me) rows.push({ rank: standing.rank, name: me, dist: mine.dist, avatar: standing.marks.find((mark) => mark.name === me)?.avatar });
   const shortList = standing.rank <= 3 ? [1, 2, 3] : [1, 2, standing.rank];
   for (const row of rows) {
     const li = document.createElement('li');
@@ -227,7 +229,15 @@ const refreshLedger = (): void => {
     no.textContent = ordinal(row.rank);
     const who = document.createElement('span');
     who.className = 'who';
-    who.textContent = isMe ? 'You' : row.name;
+    if (row.avatar) {
+      const face = document.createElement('img');
+      face.className = 'face';
+      face.alt = '';
+      face.src = row.avatar;
+      face.addEventListener('error', () => face.remove());
+      who.append(face);
+    }
+    who.append(isMe ? 'You' : row.name);
     const far = document.createElement('span');
     far.className = 'far';
     far.textContent = `${row.dist.toFixed(2)} m`;
@@ -254,6 +264,9 @@ const refreshUi = (): void => {
     practiceBtn.textContent = "Practice on yesterday's pond";
     practiceBtn.hidden = false;
   }
+  // A first throw should not be a blind one: point newcomers at the warm-up.
+  const newcomer = !practising && !mine && init?.best === null;
+  practiceBtn.classList.toggle('nudge', newcomer);
 
   const p = pond();
   el('pond-label').textContent = `Pond No. ${p.no} · ${new Date(`${p.day}T00:00:00Z`).toLocaleDateString('en-GB', {
@@ -270,7 +283,11 @@ const refreshUi = (): void => {
   if (phase === 'aim') {
     if (practising && !init?.username) setHint('Practice is open', 'Log in to Reddit to throw today', true);
     else if (practising) setHint('Practice pond', 'Throws here do not count. Pull back, aim, let go', true);
-    else setHint('Pull back, aim, let go', 'One stone today. Closest to the buoy wins', true);
+    else {
+      const note = todayPond.condition.note;
+      if (init?.best === null) setHint('Pull back, aim, let go', 'New here? Today you get one stone, so warm up first', true);
+      else setHint('Pull back, aim, let go', note ? `${todayPond.condition.name}: ${note.charAt(0).toLowerCase()}${note.slice(1)}` : 'One stone today. Closest to the buoy wins', true);
+    }
   } else if (phase === 'gallery' && standing) {
     setHint('');
     refreshLedger();
@@ -559,7 +576,7 @@ backBtn.addEventListener('click', showResult);
 // Posting is public, so it takes two taps: the first one only asks.
 let shareArmed = 0;
 let shared = false;
-shareBtn.addEventListener('click', () => {
+shareBtn.addEventListener('click', (event) => {
   if (shared) return;
   if (!shareArmed) {
     shareBtn.textContent = 'Tap again';
@@ -575,17 +592,76 @@ shareBtn.addEventListener('click', () => {
   shareArmed = 0;
   shareBtn.classList.remove('armed');
   shareBtn.disabled = true;
-  shareBtn.textContent = 'Posting';
-  void sendComment().then((response) => {
+  void (async () => {
+    // The comment goes out under the player's own name, so Reddit asks them first.
+    if (!(await mayActAsPlayer(event))) {
+      shareBtn.disabled = false;
+      shareBtn.textContent = 'Post my result';
+      return;
+    }
+    shareBtn.textContent = 'Posting';
+    const response = await sendComment();
     if (response.status === 'ok') {
       shared = true;
       shareBtn.textContent = 'Posted';
     } else {
       shareBtn.disabled = false;
       shareBtn.textContent = 'Post my result';
-      setHint(response.message);
+      el('card-next').textContent = response.message;
     }
-  });
+  })();
+});
+
+// One tap to have tomorrow's pond turn up in the player's feed.
+const joinBtn = el<HTMLButtonElement>('join-btn');
+let joined = false;
+let joinByHand = false; // Reddit would not let the app join for the player
+const refreshJoin = (): void => {
+  joinBtn.hidden = !init?.subreddit || !init.username || (init.joined && !joined);
+  if (joined) joinBtn.textContent = 'Joined';
+  else if (joinByHand && init?.subreddit) joinBtn.textContent = `Open r/${init.subreddit} to join`;
+  else if (init?.subreddit) joinBtn.textContent = `Join r/${init.subreddit}`;
+};
+// Joining happens in the player's name, so Reddit asks them for consent first.
+const mayActAsPlayer = async (event: Event): Promise<boolean> => {
+  try {
+    return await canRunAsUser(event);
+  } catch {
+    return true; // outside Reddit there is nobody to ask
+  }
+};
+joinBtn.addEventListener('click', (event) => {
+  if (joined) return;
+  if (joinByHand && init?.subreddit) {
+    try {
+      navigateTo(`https://www.reddit.com/r/${init.subreddit}/`);
+    } catch {
+      // Outside Reddit there is nowhere to go.
+    }
+    return;
+  }
+  joinBtn.disabled = true;
+  void (async () => {
+    if (!(await mayActAsPlayer(event))) {
+      joinBtn.disabled = false;
+      return;
+    }
+    // Fresh consent can take a moment to reach the server, so try twice.
+    let response = await sendJoin();
+    if (response.status !== 'ok') {
+      await new Promise((resolve) => window.setTimeout(resolve, 1800));
+      response = await sendJoin();
+    }
+    if (response.status === 'ok') {
+      refreshCard();
+      joined = true;
+      refreshJoin();
+    } else {
+      joinBtn.disabled = false;
+      joinByHand = true;
+      refreshJoin();
+    }
+  })();
 });
 
 el<HTMLButtonElement>('again-btn').addEventListener('click', () => {

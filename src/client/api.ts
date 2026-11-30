@@ -1,4 +1,4 @@
-import type { CommentResponse, InitResponse, Mark, MyThrow, Standing, ThrowResponse } from '../shared/api';
+import type { CommentResponse, InitResponse, JoinResponse, Mark, MyThrow, Standing, ThrowResponse } from '../shared/api';
 import { dayKey, isDayKey, makePond, makeRng } from '../shared/pond';
 import { simulate } from '../shared/sim';
 
@@ -27,6 +27,14 @@ const localStanding = (day: string, mine: MyThrow): Standing => {
   const marks = [...localMarks(day), { name: 'you', x: mine.x, y: mine.y, dist: mine.dist }].sort(
     (a, b) => a.dist - b.dist
   );
+  const face =
+    'data:image/svg+xml,' +
+    encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 60"><circle cx="20" cy="16" r="13" fill="#ff7a45"/><circle cx="15" cy="15" r="3" fill="#fff"/><circle cx="25" cy="15" r="3" fill="#fff"/><rect x="9" y="30" width="22" height="30" rx="8" fill="#3b82f6"/></svg>'
+    );
+  marks.slice(0, 3).forEach((mark, i) => {
+    if (i !== 1) mark.avatar = face;
+  });
   return {
     rank: marks.findIndex((m) => m.name === 'you') + 1,
     throwers: marks.length,
@@ -58,6 +66,10 @@ export const fetchInit = async (): Promise<InitResponse> => {
       mine,
       standing: mine ? localStanding(day, mine) : null,
       streak: mine ? 1 : 0,
+      best: mine ? mine.dist : null,
+      subreddit: 'one_throw_daily_dev',
+      joined: false,
+      yesterday: { no: makePond(day).no - 1, name: 'reedwarbler34', dist: 0.84, throwers: 46 },
     };
   }
   const response = await fetch('/api/init');
@@ -102,6 +114,16 @@ export const sendComment = async (): Promise<CommentResponse> => {
   try {
     const response = await fetch('/api/comment', { method: 'POST' });
     return (await response.json()) as CommentResponse;
+  } catch {
+    return { status: 'error', message: 'No connection.' };
+  }
+};
+
+export const sendJoin = async (): Promise<JoinResponse> => {
+  if (LOCAL) return { status: 'ok' };
+  try {
+    const response = await fetch('/api/join', { method: 'POST' });
+    return (await response.json()) as JoinResponse;
   } catch {
     return { status: 'error', message: 'No connection.' };
   }

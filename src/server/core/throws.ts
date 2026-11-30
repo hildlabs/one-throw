@@ -1,4 +1,4 @@
-import { redis } from '@devvit/web/server';
+import { reddit, redis } from '@devvit/web/server';
 import type { Mark, MyThrow, Standing } from '../../shared/api';
 import { shiftDay } from '../../shared/pond';
 
@@ -36,13 +36,47 @@ export const getThrow = async (day: string, user: string): Promise<MyThrow | nul
 
 export const countThrowers = async (day: string): Promise<number> => redis.zCard(rankKey(day));
 
-export const getStreak = async (user: string, today: string): Promise<number> => {
+export type Profile = { streak: number; best: number | null; joined: boolean; won: number | null };
+
+export const getProfile = async (user: string, today: string): Promise<Profile> => {
   const data = await redis.hGetAll(userKey(user));
   const last = data.lastDay;
-  const streak = Number(data.streak ?? 0);
-  if (!last || !streak) return 0;
   // A streak is alive if you threw today or yesterday.
-  return last === today || last === shiftDay(today, -1) ? streak : 0;
+  const alive = last === today || last === shiftDay(today, -1);
+  return {
+    streak: alive ? Number(data.streak ?? 0) : 0,
+    best: data.best === undefined ? null : Number(data.best),
+    joined: data.joined === '1',
+    won: data.won === undefined ? null : Number(data.won),
+  };
+};
+
+export const markJoined = async (user: string): Promise<void> => {
+  await redis.hSet(userKey(user), { joined: '1' });
+};
+
+// The pond a player last won, kept for their flair.
+export const markWon = async (user: string, pondNo: number): Promise<void> => {
+  await redis.hSet(userKey(user), { won: String(pondNo) });
+};
+
+export const clearWon = async (user: string): Promise<void> => {
+  await redis.hDel(userKey(user), ['won']);
+};
+
+// Snoovatars change rarely, so one lookup a day per player is plenty.
+const getAvatar = async (user: string): Promise<string | undefined> => {
+  const key = `face:${user}`;
+  try {
+    const cached = await redis.get(key);
+    if (cached !== undefined && cached !== null) return cached || undefined;
+    const url = (await reddit.getSnoovatarUrl(user)) ?? '';
+    // No avatar yet is worth asking again soon; a found one keeps for a day.
+    await redis.set(key, url, { expiration: new Date(Date.now() + (url ? 86_400_000 : 600_000)) });
+    return url || undefined;
+  } catch {
+    return undefined;
+  }
 };
 
 // Returns false when this player has already thrown into this pond.
@@ -86,6 +120,14 @@ export const getStanding = async (day: string, today: string, user: string): Pro
     if (t) marks.push({ name, x: t.x, y: t.y, dist: t.dist });
   });
 
+  // Faces for the podium and for the player.
+  const faces = marks.filter((mark, i) => i < 3 || mark.name === user);
+  const urls = await Promise.all(faces.map((mark) => getAvatar(mark.name)));
+  faces.forEach((mark, i) => {
+    const url = urls[i];
+    if (url) mark.avatar = url;
+  });
+
   const last = profile.lastDay;
   const alive = last === today || last === shiftDay(today, -1);
   return {
@@ -95,4 +137,11 @@ export const getStanding = async (day: string, today: string, user: string): Pro
     streak: alive ? Number(profile.streak ?? 0) : 0,
     best: profile.best === undefined ? null : Number(profile.best),
   };
+};
+
+export type PodiumEntry = { name: string; dist: number };
+
+export const getPodium = async (day: string, places: number): Promise<PodiumEntry[]> => {
+  const top = await redis.zRange(rankKey(day), 0, places - 1, { by: 'rank' });
+  return top.map((entry) => ({ name: entry.member, dist: entry.score }));
 };

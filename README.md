@@ -23,8 +23,13 @@ Keyboard: arrow keys aim, Enter throws.
 ## Daily loop
 
 - A new pond opens at 00:00 UTC in a new post. Wind, buoy, lily pads and rocks change every day.
+- Some days come with a condition that changes how the pond plays: Still water, Stiff breeze, Lily bloom, Rock garden, Long water, Short water.
+- Each new post opens with a comment naming the three closest stones from the day before, and the post itself tells you whose throw you have to beat.
 - One throw per player per pond. The throw is replayed on the server from the two numbers the player sends (angle and power), so results cannot be made up.
-- After the throw: your distance, your rank among today's throwers, your streak, and the pond with everyone's stones on it.
+- After the throw: your distance, your rank among today's throwers, your streak, and the pond with everyone's stones on it. You can post your result as a comment in your own name (it takes two taps, so it never happens by accident). Results collect as replies under one stickied comment, so the rest of the thread stays free for talk.
+- Your flair in the community shows what you have earned: the last pond you won, your streak, your best stone. The closest thrower of the day keeps the title until someone else takes it.
+- The three closest throwers appear with their snoovatars, and one tap on the result card joins the community so tomorrow's pond reaches your feed.
+- Sound is synthesised in the browser and can be switched off in the header.
 
 ## Built with
 

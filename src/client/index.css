@@ -1088,10 +1088,6 @@ body.reading .bar > * {
 }
 
 @media (min-aspect-ratio: 5/4) {
-  .splash {
-    grid-template-rows: minmax(0, 1fr);
-    grid-template-columns: minmax(0, 0.86fr) minmax(0, 1fr);
-  }
 
   .splash-panel {
     justify-content: space-between;
@@ -1254,8 +1250,8 @@ body.reading .bar > * {
 }
 
 .btn.armed {
-  background: var(--red);
-  border-color: var(--red);
+  background: #c7391a;
+  border-color: #c7391a;
   color: #fff;
 }
 
@@ -1273,5 +1269,154 @@ body.reading .bar > * {
     font-size: 13.5px;
     padding-left: 8px;
     padding-right: 8px;
+  }
+}
+
+/* Splash: who made it, and how the player is doing */
+.splash-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.splash-meta span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.splash-meta span:last-child {
+  white-space: nowrap;
+}
+
+/* Result slip: next pond and the way to get it */
+.card-tail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.card-tail .link-btn {
+  min-height: 30px;
+  text-align: right;
+}
+
+.card-tail .link-btn:disabled {
+  text-decoration: none;
+  cursor: default;
+}
+
+/* Ledger: snoovatars, pressed into the same ink as the rest of the sheet */
+.ledger-list .face {
+  width: 20px;
+  height: 20px;
+  margin: -4px 8px -2px 1px;
+  vertical-align: middle;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 8%;
+  background: var(--paper);
+  filter: grayscale(1) contrast(1.2);
+}
+
+.ledger-list .who {
+  padding: 3px 0 2px;
+  margin: -3px 0 -2px;
+}
+
+.splash-foot b {
+  font-weight: inherit;
+  text-transform: none;
+}
+
+.splash-foot span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-foot {
+  align-items: flex-end;
+}
+
+.card-foot .card-tail .card-next {
+  white-space: normal;
+  text-wrap: balance;
+}
+
+@media (max-width: 420px) {
+  .splash-foot {
+    font-size: 10px;
+    letter-spacing: 0.03em;
+  }
+}
+
+@media (max-width: 340px) {
+  .card-actions .btn {
+    font-size: 12.5px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+}
+
+.splash {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.splash-panel {
+  min-width: 0;
+}
+
+.splash-foot {
+  flex-wrap: wrap;
+  row-gap: 3px;
+}
+
+.card-tail {
+  min-width: 0;
+}
+
+.card-tail .link-btn {
+  white-space: normal;
+}
+
+@media (min-aspect-ratio: 5/4) {
+  .splash {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 0.86fr) minmax(0, 1fr);
+  }
+}
+
+/* Newcomers: the warm-up is the obvious first step */
+.btn.ghost.nudge {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* Both links on the slip's last line stand on the same baseline */
+.card-foot .link-btn {
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: 5px;
+}
+
+.card-tail .link-btn {
+  justify-content: flex-end;
+}
+
+/* Narrowest phones: keep the label clear of the rank stamp */
+@media (max-width: 340px) {
+  .card-label {
+    font-size: 9.5px;
+    letter-spacing: 0.04em;
   }
 }

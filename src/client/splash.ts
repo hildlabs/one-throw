@@ -133,13 +133,24 @@ const frame = (): void => {
   window.requestAnimationFrame(frame);
 };
 
+const shortDate = (): string =>
+  new Date(`${pond.day}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+
+const showMeta = (): void => {
+  const parts = [`No. ${pond.no}`, shortDate()];
+  if (pond.condition.note) parts.push(pond.condition.name);
+  get('meta-pond').textContent = parts.join(' · ');
+};
+
 const showFacts = (stones: number | null): void => {
+  get('fact-date').textContent = `Pond · ${shortDate()}`;
   get('fact-pond').textContent = `No. ${pond.no}`;
   get('fact-wind').textContent = Math.hypot(pond.wind.x, pond.wind.y).toFixed(1);
   get('fact-stones').textContent = stones === null ? '–' : String(stones);
 };
 
 showFacts(null);
+showMeta();
 restart(performance.now() / 1000);
 window.addEventListener('resize', renderer.resize);
 window.requestAnimationFrame(frame);
@@ -161,15 +172,22 @@ void fetchInit()
       ripples = [];
       restart(performance.now() / 1000);
     }
-    get('meta-pond').textContent = `Pond No. ${pond.no}`;
+    showMeta();
+    if (init.yesterday && !init.mine) {
+      get('pitch').textContent = `Yesterday u/${init.yesterday.name} sank a stone ${init.yesterday.dist.toFixed(2)}\u00a0m from the buoy. Your turn`;
+    }
     const n = init.throwers;
     showFacts(n);
-    get('meta-throwers').textContent = n === 0 ? 'Be the first to throw' : `${n} stone${n === 1 ? '' : 's'} thrown`;
+    get('meta-throwers').textContent = n === 0 ? 'Be the first' : `${n} thrown`;
+    const stats: string[] = [];
+    if (init.streak >= 1) stats.push(`Streak ${init.streak}`);
+    if (init.best !== null) stats.push(`Best ${init.best.toFixed(2)} m`);
+    get('foot-stats').textContent = stats.join(' · ');
     if (init.mine) {
-      get('pitch').textContent = `Your stone came to rest ${init.mine.dist.toFixed(2)} m from the buoy`;
+      get('pitch').textContent = `Your stone came to rest ${init.mine.dist.toFixed(2)}\u00a0m from the buoy`;
       play.textContent = "See everyone's stones";
     }
   })
   .catch(() => {
-    get('meta-pond').textContent = `Pond No. ${pond.no}`;
+    showMeta();
   });
