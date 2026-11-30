@@ -120,7 +120,7 @@ const refreshReadout = (): void => {
   } else if (phase === 'flying' || (phase === 'settled' && mode === 'real')) {
     setReadout('skips', 'Skips', String(contacts.length), '', '', null);
   } else if (phase === 'settled' && shownDist !== null) {
-    const where = rest?.kind === 'pad' ? 'On a lily pad' : rest?.kind === 'shore' ? 'In the reeds' : 'Practice throw';
+    const where = rest?.kind === 'pad' ? 'On a lily pad' : rest?.kind === 'shore' ? 'On the bank' : 'Practice throw';
     setReadout('dist', 'From the buoy', shownDist.toFixed(2), 'm', where, null);
   } else {
     setReadout('', '', '', '', '', null);
@@ -146,7 +146,7 @@ const refreshFocus = (): void => {
 
 const kicker = (t: MyThrow): string => {
   if (t.end === 'pad') return 'Parked on a lily pad';
-  if (t.end === 'shore') return 'Into the reeds';
+  if (t.end === 'shore') return 'Onto the bank';
   if (t.dist < 1) return 'Right on the buoy';
   if (t.dist < 3) return 'So close';
   if (t.dist < 10) return 'A solid throw';

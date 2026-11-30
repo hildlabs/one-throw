@@ -111,7 +111,7 @@ api.post('/comment', async (c) => {
   if (!first) return c.json<CommentResponse>({ status: 'ok' });
   const standing = await getStanding(day, dayKey(new Date()), username);
   const where =
-    mine.end === 'pad' ? 'landed on a lily pad' : mine.end === 'shore' ? 'ended up in the reeds' : 'sank';
+    mine.end === 'pad' ? 'landed on a lily pad' : mine.end === 'shore' ? 'ended up on the bank' : 'sank';
   const told =
     `${mine.dist.toFixed(2)} m** from the buoy after ${mine.skips} skip${mine.skips === 1 ? '' : 's'}. ` +
     `That is #${standing.rank} of ${standing.throwers} on Pond #${pondNumber(day)}.`;

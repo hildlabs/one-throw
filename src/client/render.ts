@@ -26,7 +26,7 @@ export type Scene = {
   focus?: { top: number; bottom: number; kind: 'result' | 'gallery' } | null;
 };
 
-export const WIDE_QUERY = '(min-width: 620px) and (min-aspect-ratio: 5/4)';
+export const WIDE_QUERY = '(min-width: 620px) and (min-aspect-ratio: 1/1)';
 
 export type Renderer = {
   resize: () => void;

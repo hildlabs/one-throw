@@ -222,7 +222,7 @@ body.reading .bar > * {
   pointer-events: none;
 }
 
-@media (max-height: 559px) and (max-aspect-ratio: 5/4) {
+@media (max-height: 559px) and (max-aspect-ratio: 1/1) {
   .hint-sub {
     display: none;
   }
@@ -706,7 +706,7 @@ body.reading .bar > * {
 
 /* --- Wide screens: pond on the left, one broad column of type on the right -- */
 
-@media (min-width: 620px) and (min-aspect-ratio: 5/4) {
+@media (min-width: 620px) and (min-aspect-ratio: 1/1) {
   .hud,
   .foot,
   .readout,
@@ -945,7 +945,7 @@ body.reading .bar > * {
 }
 
 /* Short wide windows (a post open in the desktop feed). */
-@media (min-width: 620px) and (min-aspect-ratio: 5/4) and (max-height: 590px) {
+@media (min-width: 620px) and (min-aspect-ratio: 1/1) and (max-height: 590px) {
   .slip {
     padding: 14px 18px 10px;
   }
@@ -1204,7 +1204,7 @@ body.reading .bar > * {
   outline-offset: -4px;
 }
 
-@media (min-width: 620px) and (min-aspect-ratio: 5/4) {
+@media (min-width: 620px) and (min-aspect-ratio: 1/1) {
   .sound-btn {
     margin: clamp(8px, 1.9vh, 13px) 0 0;
     padding: 5px 0 0;
@@ -1418,5 +1418,19 @@ body.reading .bar > * {
   .card-label {
     font-size: 9.5px;
     letter-spacing: 0.04em;
+  }
+}
+
+/* Two-column layout in a small window: the type column is narrow */
+@media (min-width: 620px) and (min-aspect-ratio: 1/1) and (max-width: 860px) {
+  .hud-sub {
+    white-space: nowrap;
+    letter-spacing: 0.04em;
+  }
+
+  .card-actions .btn {
+    font-size: 12px;
+    padding-left: 6px;
+    padding-right: 6px;
   }
 }

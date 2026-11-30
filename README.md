@@ -14,7 +14,7 @@ Things on the pond:
 - **Wind** pushes the stone while it is in the air. The streaks on the water and the arrow in the corner show where it blows.
 - **Lily pads** catch the stone. It stays where it lands.
 - **Rocks** knock the stone off in a new direction.
-- **Reeds** on the bank end the throw.
+- **The bank** ends the throw. A stone that leaves the water is out.
 
 Not sure about your aim? Yesterday's pond stays open as a practice pond, with as many throws as you like.
 
