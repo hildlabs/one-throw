@@ -285,7 +285,7 @@ const refreshUi = (): void => {
     else if (practising) setHint('Practice pond', 'Throws here do not count. Pull back, aim, let go', true);
     else {
       const note = todayPond.condition.note;
-      if (init?.best === null) setHint('Pull back, aim, let go', 'New here? Today you get one stone, so warm up first', true);
+      if (init?.best === null && !note) setHint('Pull back, aim, let go', 'New here? Today you get one stone, so warm up first', true);
       else setHint('Pull back, aim, let go', note ? `${todayPond.condition.name}: ${note.charAt(0).toLowerCase()}${note.slice(1)}` : 'One stone today. Closest to the buoy wins', true);
     }
   } else if (phase === 'gallery' && standing) {
